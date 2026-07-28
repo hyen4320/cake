@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>딸기생크림케이크 지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<style>
+:root{
+  --paper:#F5EEE4; --paper2:#EFE3D4; --card:#FFFCF6;
+  --ink:#38281E; --ink2:#6B5343; --muted:#9C8571;
+  --line:#DCC9B1; --line2:#C7AE90;
+  --brown:#7A5236; --brown-d:#563823;
+  --berry:#D14A5E; --berry-d:#A7354A; --berry-soft:#F7E1E2;
+  --gold:#C29A55; --leaf:#758C55;
+  --sh:0 2px 0 rgba(86,56,35,.08), 0 10px 24px -14px rgba(86,56,35,.5);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Gowun Dodum',system-ui,sans-serif;font-size:14px;line-height:1.55;
+  background-image:radial-gradient(rgba(122,82,54,.055) 1px,transparent 1px);background-size:4px 4px;}
+a{color:var(--brown);text-decoration:none}
+a:hover{color:var(--berry)}
+h1,h2,h3,.serif{font-family:'Gowun Batang',serif;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:99;background:var(--paper);display:grid;place-items:center;
+  background-image:radial-gradient(rgba(122,82,54,.06) 1px,transparent 1px);background-size:4px 4px}
+#splash.gone{animation:sfade .5s ease forwards;pointer-events:none}
+@keyframes sfade{to{opacity:0;visibility:hidden}}
+.splash-in{display:grid;justify-items:center;gap:18px;animation:rise 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{transform:translateY(90px);opacity:0}to{transform:translateY(0);opacity:1}}
+.splash-in p{margin:0;font-family:'Gowun Batang',serif;font-size:19px;color:var(--brown)}
+.splash-in .eyebrow{animation:rise 1s .18s cubic-bezier(.2,.8,.25,1) both}
+
+/* shell */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;
+  padding:0 26px;height:62px;background:rgba(245,238,228,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Gowun Batang',serif;font-size:17px;font-weight:700}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 15px;color:var(--ink2)}
+nav.tabs button:hover{background:var(--paper2)}
+nav.tabs button.on{background:var(--brown);color:#FFF6EA;border-color:var(--brown-d)}
+.authbtn{margin-left:8px;background:none;border:1px solid transparent;border-radius:999px;
+  width:32px;height:32px;color:var(--muted);font-size:13px;line-height:1;flex:none}
+.authbtn:hover{border-color:var(--line);background:var(--paper2)}
+.authbtn.in{border-color:var(--berry);color:var(--berry-d);background:var(--berry-soft)}
+.dbwarn{max-width:1560px;margin:12px auto -8px;padding:10px 16px;border-radius:6px;font-size:12.5px;
+  background:#FBEDE2;border:1px solid #E4C4A6;color:#7A4A2A}
+.dbwarn b{font-family:'Gowun Batang',serif}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
+
+main{max-width:1560px;margin:0 auto;padding:20px 26px 60px}
+.grid3{display:grid;grid-template-columns:326px minmax(0,1fr) 300px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh)}
+.panel-h{display:flex;align-items:baseline;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2{margin:0;font-size:15px}
+.panel-h small{color:var(--muted);font-size:11px;margin-left:auto}
+.pad{padding:14px 16px}
+
+/* top10 */
+.rank{display:flex;gap:11px;align-items:center;padding:9px 16px;border-bottom:1px dashed var(--line);
+  width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left}
+.rank:hover{background:var(--paper2)}
+.rank:last-child{border-bottom:none}
+.rank .n{font-family:'Gowun Batang',serif;font-size:15px;width:20px;color:var(--muted);flex:none}
+.rank.top .n{color:var(--berry);font-weight:700}
+.rank .nm{font-size:13.5px;font-weight:600}
+.rank .loc{font-size:11px;color:var(--muted)}
+.rank .sc{margin-left:auto;font-family:'Gowun Batang',serif;font-size:17px;color:var(--brown-d);flex:none}
+.rank .sc i{font-size:10px;font-style:normal;color:var(--muted)}
+
+/* map */
+.mapwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh);overflow:hidden}
+#map{display:block;width:100%;height:640px}
+.prov{fill:#EADCC6;stroke:#C9B092;stroke-width:.9;cursor:pointer;transition:fill .16s}
+.prov:hover{fill:#E2CDAE}
+.prov.has{fill:#E7D2B4}
+.prov.dim{fill:#EFE7DA;cursor:default}
+.muni{fill:none;stroke:#CDB699;stroke-width:.7;stroke-dasharray:2 2}
+.muni-fill{fill:#EADCC6;stroke:#C9B092;stroke-width:.8}
+.mk{cursor:pointer}
+.mk .pin{fill:var(--berry);stroke:#8E2A3D;stroke-width:.8}
+.mk .pin.off{fill:#BFA98F;stroke:#96806A}
+.mk .dot{fill:#fff;opacity:.9}
+.mk .lbl{font-size:10.5px;fill:var(--ink2);text-anchor:middle}
+.mk:hover .pin{fill:var(--berry-d)}
+.mk.sel .pin{fill:var(--berry-d);stroke:#5E1A28;stroke-width:1.6}
+.plabel{font-size:11px;fill:var(--ink2);pointer-events:none;text-anchor:middle;font-family:'Gowun Dodum',sans-serif}
+.pcount{font-family:'Gowun Batang',serif;font-size:13px;fill:var(--brown-d);pointer-events:none;text-anchor:middle}
+.maptools{position:absolute;left:14px;top:14px;display:flex;gap:8px;align-items:center}
+.crumb{background:rgba(255,252,246,.95);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;box-shadow:var(--sh)}
+.crumb b{font-family:'Gowun Batang',serif}
+.backbtn{background:var(--brown);color:#FFF6EA;border:1px solid var(--brown-d);border-radius:999px;padding:6px 14px;font-size:12px}
+.backbtn:hover{background:var(--brown-d)}
+.maphint{position:absolute;right:16px;bottom:14px;font-size:11px;color:var(--muted)}
+
+/* postit */
+.postit{position:relative;background:#FFF4D9;border:1px solid #E7D5A8;border-radius:2px;
+  padding:22px 18px 18px;box-shadow:0 12px 22px -14px rgba(86,56,35,.65);transform:rotate(-1.1deg);
+  animation:pin .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pin{from{transform:rotate(-4deg) scale(.96) translateY(-6px);opacity:0}to{transform:rotate(-1.1deg) scale(1) translateY(0);opacity:1}}
+.postit:nth-child(even){transform:rotate(.8deg)}
+.pinhead{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#E9647A,#A7354A);box-shadow:0 3px 5px rgba(86,56,35,.4)}
+.postit h3{margin:2px 0 2px;font-size:18px}
+.postit .sub{font-size:11.5px;color:#8B7452;margin-bottom:12px}
+.score-big{display:flex;align-items:baseline;gap:6px;font-family:'Gowun Batang',serif;
+  border-top:1px dashed #DCC79B;border-bottom:1px dashed #DCC79B;padding:9px 0;margin-bottom:12px}
+.score-big b{font-size:34px;line-height:1;color:var(--berry-d)}
+.score-big span{font-size:12px;color:#8B7452}
+.crit{display:grid;gap:7px;margin-bottom:13px}
+.crit-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:9px;font-size:12px}
+.bar{height:7px;background:#EFE0BC;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#E38394,var(--berry));border-radius:99px}
+.crit-row em{font-style:normal;color:#8B7452;font-size:11px}
+.meta{display:grid;gap:5px;font-size:12px;color:#5E4A2E;border-top:1px dashed #DCC79B;padding-top:11px}
+.meta div{display:grid;grid-template-columns:52px 1fr;gap:8px}
+.meta span{color:#9C8358}
+.note{margin-top:12px;font-family:'Gowun Batang',serif;font-size:13px;color:#5E4A2E;line-height:1.7}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid}
+.tag.on{background:var(--berry-soft);border-color:#E9B9BF;color:var(--berry-d)}
+.tag.off{background:#EFE7DA;border-color:var(--line);color:var(--muted)}
+.tag.all{background:#E9F0E0;border-color:#CBDBB6;color:#55703A}
+
+.btn{border:1px solid var(--brown-d);background:var(--brown);color:#FFF6EA;border-radius:6px;padding:9px 14px;font-size:13px}
+.btn:hover{background:var(--brown-d)}
+.btn.ghost{background:transparent;color:var(--brown);border-color:var(--line2)}
+.btn.ghost:hover{background:var(--paper2);color:var(--brown-d)}
+.btn.full{width:100%}
+
+/* right rail */
+.legend{display:grid;gap:9px;font-size:12px;color:var(--ink2)}
+.legend b{font-family:'Gowun Batang',serif;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:4px}
+.cal div{height:24px;border-radius:3px;background:#EFE4D4;display:grid;place-items:center;font-size:9px;color:var(--muted)}
+.cal div.hot{background:var(--berry);color:#fff}
+.cal div.warm{background:#F0BCC3;color:var(--berry-d)}
+.cal div.now{outline:2px solid var(--brown-d);outline-offset:1px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border:none}
+.stat b{font-family:'Gowun Batang',serif;font-size:19px;color:var(--brown-d)}
+
+/* region list */
+.reg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+.reg-card h3{margin:0;font-size:15px}
+.reg-card .cnt{font-family:'Gowun Batang',serif;color:var(--berry-d);font-size:13px}
+.srow{display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px dashed var(--line);width:100%;
+  background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.srow:hover{background:var(--paper2)}
+.srow .nm{font-size:13px}
+.srow .sc{margin-left:auto;font-family:'Gowun Batang',serif;color:var(--brown-d)}
+
+/* forms */
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;color:var(--ink2)}
+input,select,textarea{font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--line2);border-radius:6px;
+  background:var(--card);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(209,74,94,.35);outline-offset:1px;border-color:var(--berry)}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=range]{padding:0;accent-color:var(--berry);border:none;background:none}
+
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(56,40,30,.45);z-index:60;display:grid;place-items:center;padding:24px}
+.modal{background:var(--card);border:1px solid var(--line2);border-radius:10px;width:min(520px,100%);
+  max-height:88vh;overflow:auto;box-shadow:0 30px 60px -24px rgba(56,40,30,.7);animation:pop .18s ease both}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.modal .pad{padding:20px 22px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;background:var(--brown-d);
+  color:#FFF6EA;padding:11px 20px;border-radius:999px;font-size:13px;box-shadow:var(--sh);animation:pop .2s ease both}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+@media (max-width:1180px){.grid3{grid-template-columns:1fr}#map{height:520px}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-in">
+    <svg width="96" height="104" viewBox="0 0 96 104" aria-hidden="true">
+      <ellipse cx="48" cy="92" rx="34" ry="6" fill="#E4D5BF"/>
+      <path d="M18 54h60v34a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#F6E6C9" stroke="#C9B092" stroke-width="1.5"/>
+      <path d="M18 62h60" stroke="#E0B9A0" stroke-width="3"/>
+      <path d="M18 54c6 6 12 2 18 8s12 2 18 8 12-2 18 4 4-14 4-14z" fill="#FFFCF6"/>
+      <path d="M18 54h60c0-8-13-14-30-14S18 46 18 54z" fill="#FFFCF6" stroke="#E2D3BC" stroke-width="1.2"/>
+      <circle cx="48" cy="30" r="9" fill="#D14A5E"/>
+      <path d="M44 22c2-4 6-4 8 0" stroke="#758C55" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="31" cy="46" r="5" fill="#D14A5E"/><circle cx="65" cy="46" r="5" fill="#D14A5E"/>
+    </svg>
+    <p>딸기생크림케이크 지도</p>
+    <div class="eyebrow">Strawberry cream cake map</div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 96 96" aria-hidden="true"><path d="M18 54h60v28a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#F6E6C9" stroke="#7A5236" stroke-width="4"/><path d="M18 54h60c0-8-13-14-30-14S18 46 18 54z" fill="#FFFCF6" stroke="#7A5236" stroke-width="4"/><circle cx="48" cy="28" r="9" fill="#D14A5E"/></svg>
+    딸기생크림케이크 지도
+  </div>
+  <nav class="tabs">
+    <button data-view="map" class="on">지도</button>
+    <button data-view="regions">지역별</button>
+    <button data-view="suggest">건의</button>
+  </nav>
+  <button class="authbtn" id="authbtn" title="관리자 로그인">○</button>
+</header>
+
+<div id="dbstatus"></div>
+<main id="app"></main>
+
+<script>
+/* ---------- 데이터 ---------- */
+/* STORES는 부팅 시 Supabase에서 채웁니다(아래 boot 참고).
+   연결 전이거나 실패하면 FALLBACK_STORES로 대체돼 화면은 계속 동작합니다. */
+const NOW_MONTH = new Date().getMonth()+1;
+let STORES=[];
+let DATA_SOURCE='fallback';   // 'supabase' | 'fallback'
+
+/* DB의 id는 uuid라 숫자가 아닙니다. 아래 샘플도 문자열 id로 맞춰둡니다. */
+const S=(id,name,prov,city,addr,hours,insta,price,season,cream,sheet,berry,score,note,lat,lon)=>
+  ({id:String(id),name,prov,city,addr,hours,insta,price,season,cream,sheet,berry,score,note,lat,lon});
+const FALLBACK_STORES=[
+ S(1,'버터앤크럼','서울특별시','종로구','서울 종로구 자하문로 42','11:00–20:00 (월 휴무)','@butter_crumb',9500,'always',5,5,4,96,'생크림이 묵직한데 끝맛이 깔끔하다. 시트가 촉촉해서 하루 지나도 안 마름. 재방문 확정.',37.5799,126.9700),
+ S(2,'소금집 제과','서울특별시','마포구','서울 마포구 와우산로 31','12:00–21:00','@salthouse.p',8800,'season',4,5,5,92,'딸기가 크다. 크림 단맛이 낮아서 두 조각 가능. 오후 3시 전에 가야 남아있음.',37.5533,126.9250),
+ S(3,'오후세시','서울특별시','성동구','서울 성동구 서울숲2길 18','13:00–19:00 (화·수 휴무)','@3pm.cake',9800,'season',5,4,4,88,'크림 진하기 최고. 시트가 살짝 단단한 편.',37.5460,127.0440),
+ S(4,'미도리제과','서울특별시','강남구','서울 강남구 논현로 175길 8','10:00–22:00','@midori_bakery',12000,'always',3,4,3,85,'연중 판매라 급할 때 좋다. 가격이 셈.',37.5100,127.0300),
+ S(5,'흰눈생크림','서울특별시','은평구','서울 은평구 연서로 210','11:00–20:00','@white.snow.cream',8000,'off',4,4,3,79,'겨울 한정. 시즌 오면 다시 확인할 것.',37.6120,126.9280),
+ S(6,'행궁동 케이크','경기도','수원시','경기 수원시 팔달구 행궁로 12','11:00–19:00 (월 휴무)','@haenggung.cake',9000,'season',4,5,5,90,'딸기 상태가 매번 좋다. 홀케이크 예약 필수.',37.2830,127.0150),
+ S(7,'분당 파티스리','경기도','성남시','경기 성남시 분당구 정자일로 121','10:00–20:00','@bundang.patisserie',10500,'always',4,4,3,83,'무난하다. 주차가 편함.',37.3620,127.1080),
+ S(8,'개항로 양과점','인천광역시','중구','인천 중구 개항로 33','11:00–19:00','@gaehang.ro',8500,'season',3,5,4,81,'시트가 정말 부드럽다. 크림은 가벼운 쪽.',37.4720,126.6250),
+ S(9,'해운대 크림','부산광역시','해운대구','부산 해운대구 구남로 24','12:00–22:00','@haeundae.cream',10000,'season',5,4,5,94,'부산 1등. 딸기 산미가 살아있음.',35.1620,129.1610),
+ S(10,'광복동 다방과자','부산광역시','중구','부산 중구 광복로 55','10:00–21:00','@gwangbok.dabang',7500,'always',3,3,4,87,'옛날 생크림 스타일. 가성비 좋음.',35.1010,129.0330),
+ S(11,'중앙로 케이크샵','대구광역시','중구','대구 중구 중앙대로 402','11:00–20:00','@daegu.cakeshop',9200,'season',4,4,4,89,'딸기 층이 두 겹. 단맛 균형이 좋다.',35.8690,128.5950),
+ S(12,'유성 생크림','대전광역시','유성구','대전 유성구 대학로 99','11:00–20:00 (일 휴무)','@yuseong.cream',8600,'always',4,3,4,84,'크림이 부드럽고 가볍다.',36.3620,127.3560),
+ S(13,'동명동 파운드','광주광역시','동구','광주 동구 동명로 20','12:00–20:00','@dongmyeong.pound',8200,'season',3,4,4,82,'딸기 큼직. 시트는 평범.',35.1470,126.9230),
+ S(14,'삼산동 케이크','울산광역시','남구','울산 남구 삼산로 200','11:00–21:00','@samsan.cake',8000,'off',3,3,3,76,'시즌 종료. 겨울에 재방문.',35.5380,129.3310),
+ S(15,'세종 베이크','세종특별자치시','세종시','세종 나성동 도담길 12','10:00–19:00','@sejong.bake',8800,'always',4,4,3,78,'조용해서 앉아 먹기 좋음.',36.4880,127.2600),
+ S(16,'강릉 하얀집','강원도','강릉시','강원 강릉시 임영로 131','11:00–19:00 (수 휴무)','@gangneung.white',9500,'season',5,5,4,91,'바다 보고 먹는 케이크. 크림이 진하다.',37.7520,128.8760),
+ S(17,'성안길 제과','충청북도','청주시','충북 청주시 상당구 성안로 45','10:00–20:00','@seongan.gil',7800,'off',3,4,3,77,'시즌 아님. 초코가 더 유명.',36.6350,127.4900),
+ S(18,'천안 크림하우스','충청남도','천안시','충남 천안시 동남구 대흥로 18','11:00–20:00','@cheonan.cream',8400,'always',4,3,3,80,'호두과자 말고 이것도 괜찮음.',36.8100,127.1470),
+ S(19,'객리단길 케이크','전라북도','전주시','전북 전주시 완산구 전주객사3길 22','12:00–21:00','@jeonju.cake',9000,'season',5,5,5,93,'딸기·크림·시트 셋 다 좋다. 전주 가면 무조건.',35.8180,127.1420),
+ S(20,'여수 밤바다 제과','전라남도','여수시','전남 여수시 이순신광장로 40','11:00–22:00','@yeosu.bam',8900,'season',4,4,4,86,'야경 보고 포장. 크림 안정적.',34.7420,127.7350),
+ S(21,'황리단길 케이크','경상북도','경주시','경북 경주시 포석로 1050','11:00–20:00','@hwangridan.cake',8500,'off',3,3,3,75,'관광지 가격. 시즌엔 다를 수도.',35.8330,129.2110),
+ S(22,'통영 바닷가 생크림','경상남도','통영시','경남 통영시 통영해안로 251','10:00–19:00','@tongyeong.cream',8300,'season',4,5,4,88,'시트가 아주 부드럽다. 딸기 양 넉넉.',34.8440,128.4230),
+ S(23,'제주 감귤과 딸기','제주특별자치도','제주시','제주 제주시 관덕로 12','11:00–20:00','@jeju.gamgyul',11000,'always',5,4,5,95,'제주 딸기 자체가 다르다. 크림 진하기 최상.',33.5120,126.5250),
+];
+const SEASON_LABEL={season:'시즌 중',off:'시즌 종료',always:'연중 판매'};
+const isLive=s=>s.season==='season'||s.season==='always';
+
+/* DB에서 오는 값은 비어 있을 수 있습니다(아직 안 먹어본 가게 등).
+   점수·가격·세부항목이 null이어도 화면이 깨지지 않도록 여기서 한 번 걸러냅니다. */
+const hasScore=s=>typeof s.score==='number';
+const scoreOf=s=>hasScore(s)?s.score:-1;
+const byScore=(a,b)=>scoreOf(b)-scoreOf(a);
+const fmtScore=s=>hasScore(s)?s.score:'—';
+const fmtPrice=v=>typeof v==='number'?v.toLocaleString()+'원 · 조각':'가격 미확인';
+const avgOf=(list,key)=>{const r=list.filter(s=>typeof s[key]==='number');
+  return r.length?r.reduce((a,s)=>a+s[key],0)/r.length:0;};
+const PROV_SHORT={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','충청북도':'충북','충청남도':'충남','전라북도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
+
+/* ---------- 상태 ---------- */
+const st={view:'map',prov:null,sel:null,geo:null,muni:null};
+const AUTH={user:null};   // 로그인한 본인만 평가를 쓸 수 있습니다 (RLS와 짝)
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byProv=p=>STORES.filter(s=>s.prov===p);
+
+/* ---------- 스플래시 (쿠키) ---------- */
+(function(){
+  const sp=document.getElementById('splash');
+  const seen=document.cookie.split('; ').some(c=>c.startsWith('ssm_seen=1'));
+  if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){sp.remove();return;}
+  document.cookie='ssm_seen=1; max-age=2592000; path=/';
+  setTimeout(()=>{sp.classList.add('gone');setTimeout(()=>sp.remove(),600);},1750);
+})();
+
+/* ---------- 라우팅 ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  st.view=b.dataset.view;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+function render(){
+  if(st.view==='map')viewMap();
+  else if(st.view==='regions')viewRegions();
+  else viewSuggest();
+}
+
+/* ---------- 지도 화면 ---------- */
+function viewMap(){
+  app.innerHTML=`<div class="grid3">
+    <div id="left"></div>
+    <div class="mapwrap">
+      <div class="maptools">
+        <div class="crumb">대한민국 · <b>전체</b></div>
+      </div>
+      <svg id="map"></svg>
+      <div class="maphint">지역을 클릭하면 가게 마커가 나옵니다</div>
+    </div>
+    <div id="right"></div>
+  </div>`;
+  drawLeft();drawRight();drawMap();
+}
+
+function drawLeft(){
+  const el=document.getElementById('left');if(!el)return;
+  if(st.sel){el.innerHTML=storeCard(st.sel);wireCard();return;}
+  if(st.prov){
+    const list=byProv(st.prov).sort(byScore);
+    el.innerHTML=`<div class="panel">
+      <div class="panel-h"><h2>${esc(PROV_SHORT[st.prov]||st.prov)}의 가게</h2><small>${list.length}곳</small></div>
+      ${list.length?list.map((s,i)=>rankRow(s,i+1)).join(''):'<div class="empty">아직 등록된 가게가 없습니다.</div>'}
+      <div class="pad"><button class="btn ghost full" data-back>← 전체 지도로</button></div>
+    </div>`;
+  }else{
+    const top=STORES.filter(s=>isLive(s)&&hasScore(s)).sort(byScore).slice(0,10);
+    el.innerHTML=`<div class="panel">
+      <div class="panel-h"><h2>Top 10</h2><small>${NOW_MONTH}월 기준 · 지금 먹을 수 있는 곳만</small></div>
+      ${top.length?top.map((s,i)=>rankRow(s,i+1)).join(''):'<div class="empty">표시할 가게가 없습니다.</div>'}
+      <div class="pad" style="border-top:1px solid var(--line);color:var(--muted);font-size:11.5px">
+        시즌이 끝난 가게는 순위에서 빠집니다. 전체는 <a href="#" data-go="regions">지역별</a>에서 볼 수 있어요.
+      </div>
+    </div>`;
+  }
+  el.querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>selectStore(b.dataset.store));
+  el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{st.prov=null;st.sel=null;viewMap();});
+  el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();
+    st.view='regions';document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.view==='regions'));render();});
+}
+function rankRow(s,i){
+  return `<button class="rank ${i<=3?'top':''}" data-store="${s.id}">
+    <span class="n">${i}</span>
+    <span><span class="nm">${esc(s.name)}</span><br><span class="loc">${esc(PROV_SHORT[s.prov]||s.prov)} ${esc(s.city)} · ${SEASON_LABEL[s.season]}</span></span>
+    <span class="sc">${fmtScore(s)}<i>점</i></span></button>`;
+}
+
+function drawRight(){
+  const el=document.getElementById('right');if(!el)return;
+  const live=STORES.filter(isLive).length;
+  const avg=Math.round(avgOf(STORES,'score'));
+  const price=Math.round(avgOf(STORES,'price')/100)*100;
+  const hot=[12,1,2,3,4],warm=[11,5];
+  const peak=hot.includes(NOW_MONTH)?'제철':warm.includes(NOW_MONTH)?'시즌 초입':'비수기';
+  el.innerHTML=`
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-h"><h2>딸기 시즌</h2><small>${NOW_MONTH}월</small></div>
+    <div class="pad">
+      <div class="cal">${Array.from({length:12},(_,i)=>{const m=i+1;
+        const c=hot.includes(m)?'hot':warm.includes(m)?'warm':'';
+        return `<div class="${c} ${m===NOW_MONTH?'now':''}">${m}</div>`}).join('')}</div>
+      <p style="margin:11px 0 0;font-size:11.5px;color:var(--muted)">
+        진한 칸이 제철. 지금은 <b style="color:var(--berry-d)">${peak}</b>입니다.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-h"><h2>기록 현황</h2></div>
+    <div class="pad">
+      <div class="stat"><span>등록된 가게</span><b>${STORES.length}</b></div>
+      <div class="stat"><span>지금 먹을 수 있음</span><b>${live}</b></div>
+      <div class="stat"><span>평균 점수</span><b>${avg}</b></div>
+      <div class="stat"><span>평균 가격(조각)</span><b>${price.toLocaleString()}원</b></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h2>평가 기준</h2></div>
+    <div class="pad legend">
+      <div><b>크림의 진함</b> — 유지방 느낌과 끝맛. 묽으면 낮게.</div>
+      <div><b>시트의 부드러움</b> — 촉촉함, 다음 날까지 유지되는지.</div>
+      <div><b>딸기의 상태</b> — 크기·산미·물기.</div>
+      <div style="border-top:1px dashed var(--line);padding-top:9px">
+        세 항목에 가격·재방문 의사를 더해 <b>100점</b>으로 환산합니다.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="tag on">시즌 중</span><span class="tag all">연중 판매</span><span class="tag off">시즌 종료</span></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 포스트잇 카드 ---------- */
+function storeCard(s){
+  const cls=s.season==='season'?'on':s.season==='always'?'all':'off';
+  const bar=(l,v,t)=>{const n=typeof v==='number'?v:0;
+    return `<div class="crit-row"><span>${l}</span><div class="bar"><i style="width:${n*20}%"></i></div><em>${n?t[n-1]:'미평가'}</em></div>`;};
+  return `<div class="postit"><div class="pinhead"></div>
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+      <div><h3>${esc(s.name)}</h3>
+      <div class="sub">${esc(PROV_SHORT[s.prov]||s.prov)} ${esc(s.city)}</div></div>
+      <span class="tag ${cls}">${SEASON_LABEL[s.season]}</span>
+    </div>
+    <div class="score-big"><b>${fmtScore(s)}</b><span>/ 100점</span>
+      <span style="margin-left:auto">${fmtPrice(s.price)}</span></div>
+    <div class="crit">
+      ${bar('크림 진함',s.cream,['묽음','가벼움','보통','진함','아주 진함'])}
+      ${bar('시트',s.sheet,['퍽퍽','약간 건조','보통','촉촉','아주 촉촉'])}
+      ${bar('딸기',s.berry,['아쉬움','평범','괜찮음','좋음','최상'])}
+    </div>
+    <div class="meta">
+      <div><span>주소</span>${esc(s.addr||'—')}</div>
+      <div><span>영업</span>${esc(s.hours||'—')}</div>
+      <div><span>인스타</span>${s.insta?`<a href="https://instagram.com/${esc(s.insta.replace(/^@/,''))}" target="_blank" rel="noopener">${esc(s.insta)}</a>`:'—'}</div>
+    </div>
+    ${s.note?`<div class="note">“${esc(s.note)}”</div>`:''}
+    <div style="display:flex;gap:8px;margin-top:16px">
+      ${AUTH.user?`<button class="btn" data-rate="${s.id}" style="flex:1">평가 남기기</button>`:''}
+      <button class="btn ghost ${AUTH.user?'':'full'}" data-close>닫기</button>
+    </div>
+  </div>`;
+}
+function wireCard(){
+  const el=document.getElementById('left');
+  el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{st.sel=null;drawLeft();markSel();});
+  el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>openRate(b.dataset.rate));
+}
+function selectStore(id){
+  const s=STORES.find(x=>x.id===String(id));
+  if(!s)return;
+  st.sel=s;
+  if(st.prov!==s.prov){st.prov=s.prov;drawMap();}
+  drawLeft();markSel();
+}
+function markSel(){
+  d3.selectAll('.mk').classed('sel',d=>st.sel&&d.id===st.sel.id);
+}
+
+/* ---------- 지도 렌더 ---------- */
+const PROV_URL='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2013/json/skorea_provinces_topo_simple.json';
+const MUNI_URL='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2013/json/skorea_municipalities_topo_simple.json';
+async function loadGeo(){
+  if(!st.geo){
+    const t=await (await fetch(PROV_URL)).json();
+    st.geo=topojson.feature(t,t.objects[Object.keys(t.objects)[0]]);
+  }
+  return st.geo;
+}
+async function loadMuni(){
+  if(!st.muni){
+    const t=await (await fetch(MUNI_URL)).json();
+    st.muni=topojson.feature(t,t.objects[Object.keys(t.objects)[0]]);
+  }
+  return st.muni;
+}
+
+async function drawMap(){
+  const svg=d3.select('#map');if(svg.empty())return;
+  const node=svg.node();const W=node.clientWidth||900,H=node.clientHeight||640;
+  svg.attr('viewBox',`0 0 ${W} ${H}`).selectAll('*').remove();
+  svg.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle')
+     .attr('fill','#9C8571').style('font-size','13px').text('지도를 불러오는 중…');
+  let geo;
+  try{geo=await loadGeo();}catch(e){
+    svg.selectAll('*').remove();
+    svg.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle')
+      .attr('fill','#9C8571').style('font-size','13px').text('지도 데이터를 불러오지 못했습니다.');
+    return;}
+  svg.selectAll('*').remove();
+  const crumb=document.querySelector('.maptools');
+  if(st.prov){
+    crumb.innerHTML=`<button class="backbtn" data-back>← 전체</button><div class="crumb">대한민국 · <b>${esc(PROV_SHORT[st.prov]||st.prov)}</b></div>`;
+    crumb.querySelector('[data-back]').onclick=()=>{st.prov=null;st.sel=null;drawLeft();drawMap();};
+  }else{
+    crumb.innerHTML=`<div class="crumb">대한민국 · <b>전체</b></div>`;
+  }
+  const g=svg.append('g');
+  if(!st.prov) drawNational(g,geo,W,H);
+  else await drawProvince(g,geo,W,H);
+}
+
+function nameOf(f){const p=f.properties||{};return p.name||p.NAME_1||'';}
+
+function drawNational(g,geo,W,H){
+  const proj=d3.geoMercator().fitExtent([[54,42],[W-54,H-42]],geo);
+  const path=d3.geoPath(proj);
+  g.selectAll('path').data(geo.features).join('path')
+    .attr('d',path)
+    .attr('class',f=>{const n=nameOf(f);return 'prov '+(byProv(n).length?'has':'dim')})
+    .on('click',(e,f)=>{const n=nameOf(f);if(!byProv(n).length)return;st.prov=n;st.sel=null;drawLeft();drawMap();})
+    .append('title').text(f=>`${nameOf(f)} · ${byProv(nameOf(f)).length}곳`);
+  const OFF={'서울특별시':[-64,-40],'인천광역시':[-84,4],'경기도':[62,-34],'강원도':[26,-6],
+    '세종특별자치시':[-88,-22],'대전광역시':[-72,26],'충청북도':[34,4],'충청남도':[-34,12],
+    '전라북도':[-16,2],'광주광역시':[-74,4],'전라남도':[30,48],'경상북도':[16,-4],
+    '대구광역시':[62,-18],'울산광역시':[70,4],'부산광역시':[62,34],'경상남도':[-24,26],'제주특별자치도':[0,34]};
+  geo.features.forEach(f=>{
+    const n=nameOf(f),c=byProv(n).length;if(!c)return;
+    const [x,y]=path.centroid(f);if(!isFinite(x))return;
+    const [dx,dy]=OFF[n]||[0,0];
+    if(Math.hypot(dx,dy)>28){
+      g.append('line').attr('x1',x).attr('y1',y).attr('x2',x+dx).attr('y2',y+dy-4)
+        .attr('stroke','#BFA98F').attr('stroke-width',.8).attr('stroke-dasharray','2 2');
+      g.append('circle').attr('cx',x).attr('cy',y).attr('r',2).attr('fill','#A88E70');
+    }
+    const t=g.append('text').attr('class','plabel').attr('x',x+dx).attr('y',y+dy);
+    t.append('tspan').text(PROV_SHORT[n]||n);
+    t.append('tspan').attr('dx',5).attr('fill','#A7354A')
+     .style('font-family',"'Gowun Batang',serif").text(c+'곳');
+  });
+}
+
+async function drawProvince(g,geo,W,H){
+  const f=geo.features.find(x=>nameOf(x)===st.prov);
+  const proj=d3.geoMercator().fitExtent([[70,56],[W-70,H-56]],f);
+  const path=d3.geoPath(proj);
+  let munis=null;
+  try{
+    const m=await loadMuni();
+    const code=(f.properties.code||'')+'';
+    munis=m.features.filter(x=>((x.properties.code||'')+'').startsWith(code.slice(0,2)));
+  }catch(e){}
+  if(munis&&munis.length){
+    g.selectAll('path.muni-fill').data(munis).join('path').attr('class','muni-fill').attr('d',path)
+      .append('title').text(x=>nameOf(x));
+    g.selectAll('path.muni').data(munis).join('path').attr('class','muni').attr('d',path);
+  }else{
+    g.append('path').attr('d',path(f)).attr('class','muni-fill');
+  }
+  // 마커: 실제 좌표 → 겹치면 살짝 밀어냄
+  const pts=byProv(st.prov).map(s=>{const [x,y]=proj([s.lon,s.lat]);return {...s,x,y}});
+  for(let k=0;k<220;k++){
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y;
+      let d=Math.hypot(dx,dy)||.01;const min=74;
+      if(d<min){const p=(min-d)/d*.5;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p;}
+    }
+  }
+  const mk=g.selectAll('g.mk').data(pts).join('g').attr('class','mk')
+    .attr('transform',d=>`translate(${d.x},${d.y})`)
+    .on('click',(e,d)=>selectStore(d.id));
+  mk.append('path').attr('class',d=>'pin'+(isLive(d)?'':' off'))
+    .attr('d','M0,0 C-11,-13 -13,-19 -13,-23 A13,13 0 1,1 13,-23 C13,-19 11,-13 0,0 Z');
+  mk.append('circle').attr('class','dot').attr('cy',-23).attr('r',4.6);
+  mk.append('text').attr('class','lbl').attr('y',15).text(d=>d.name);
+  mk.append('text').attr('class','lbl').attr('y',28).attr('fill','#A7354A')
+    .text(d=>d.score+'점 · '+d.city);
+  mk.append('title').text(d=>`${d.name} · ${d.score}점`);
+  markSel();
+}
+
+/* ---------- 평가 모달 ---------- */
+function openRate(id){
+  const s=STORES.find(x=>x.id===String(id));
+  if(!s)return;
+  const raw=s.raw||{};
+  /* 화면의 '시즌 중/종료/연중'은 결과지 입력값이 아닙니다.
+     DB는 (시즌 한정인가) + (몇 월부터 몇 월까지)를 저장하고, 지금이 시즌인지는 계산합니다.
+     그래서 입력폼도 저장하는 값 그대로 받습니다. */
+  const seasonal=s.season!=='always';
+  const d=document.createElement('div');d.className='mask';
+  const sl=(k,l,v)=>{const n=typeof v==='number'?v:3;
+    return `<div class="field"><label>${l} <b id="v_${k}" style="color:var(--berry-d)">${n}</b> / 5</label>
+    <input type="range" min="1" max="5" step="1" value="${n}" data-k="${k}"></div>`;};
+  const months=sel=>Array.from({length:12},(_,i)=>
+    `<option value="${i+1}"${+sel===i+1?' selected':''}>${i+1}월</option>`).join('');
+  d.innerHTML=`<div class="modal"><div class="pad">
+    <div class="eyebrow">가게 평가</div>
+    <h2 style="margin:4px 0 16px">${esc(s.name)}</h2>
+    ${sl('cream','크림의 진함',s.cream)}${sl('sheet','시트의 부드러움',s.sheet)}${sl('berry','딸기의 상태',s.berry)}
+    <div class="field"><label>총점 (100점 만점)</label>
+      <input type="number" min="0" max="100" value="${hasScore(s)?s.score:''}" id="r_score" placeholder="미평가"></div>
+    <div class="field">
+      <label style="display:flex;gap:8px;align-items:center">
+        <input type="checkbox" id="r_seasonal" style="width:auto"${seasonal?' checked':''}> 시즌 한정 상품</label></div>
+    <div class="row2" id="r_months" style="${seasonal?'':'display:none'}">
+      <div class="field"><label>시즌 시작</label><select id="r_start">${months(raw.season_start_month||11)}</select></div>
+      <div class="field"><label>시즌 종료</label><select id="r_end">${months(raw.season_end_month||4)}</select></div>
+    </div>
+    <p style="margin:-6px 0 14px;font-size:11.5px;color:var(--muted)" id="r_hint"></p>
+    <div class="field"><label>한 줄 기록</label><textarea id="r_note">${esc(s.note)}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn ghost" data-x>취소</button><button class="btn" data-save>저장</button></div>
+  </div></div>`;
+  document.body.appendChild(d);
+
+  const $=q=>d.querySelector(q);
+  d.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>$('#v_'+r.dataset.k).textContent=r.value);
+
+  const hint=()=>{
+    const on=$('#r_seasonal').checked;
+    $('#r_months').style.display=on?'':'none';
+    if(!on){$('#r_hint').textContent='연중 판매 — 월과 무관하게 항상 표시됩니다.';return;}
+    const a=+$('#r_start').value,b=+$('#r_end').value;
+    const inSeason=a<=b?(NOW_MONTH>=a&&NOW_MONTH<=b):(NOW_MONTH>=a||NOW_MONTH<=b);
+    $('#r_hint').textContent=`${a}월~${b}월`+(a>b?' (해를 넘김)':'')
+      +` · 지금(${NOW_MONTH}월)은 ${inSeason?'시즌 중':'시즌 아님'}`;
+  };
+  ['#r_seasonal','#r_start','#r_end'].forEach(q=>$(q).onchange=hint);
+  hint();
+
+  const close=()=>d.remove();
+  $('[data-x]').onclick=close;
+  d.onclick=e=>{if(e.target===d)close()};
+
+  $('[data-save]').onclick=async()=>{
+    const btn=$('[data-save]');
+    const patch={isSeasonal:$('#r_seasonal').checked,
+      seasonStart:+$('#r_start').value, seasonEnd:+$('#r_end').value,
+      note:$('#r_note').value};
+    d.querySelectorAll('input[type=range]').forEach(r=>patch[r.dataset.k]=+r.value);
+    const rawScore=$('#r_score').value.trim();
+    patch.score=rawScore===''?null:Math.max(0,Math.min(100,+rawScore||0));
+
+    btn.disabled=true;btn.textContent='저장 중…';
+    try{
+      if(DATA_SOURCE==='supabase'){
+        await window.CakeDB.saveRating(s.id,patch);
+        STORES=await window.CakeDB.loadStores();
+        st.sel=STORES.find(x=>x.id===String(id))||null;
+      }else{
+        Object.assign(s,{cream:patch.cream,sheet:patch.sheet,berry:patch.berry,
+          score:patch.score,note:patch.note,
+          season:!patch.isSeasonal?'always':
+            ((patch.seasonStart<=patch.seasonEnd)
+              ?(NOW_MONTH>=patch.seasonStart&&NOW_MONTH<=patch.seasonEnd)
+              :(NOW_MONTH>=patch.seasonStart||NOW_MONTH<=patch.seasonEnd))?'season':'off'});
+        st.sel=s;
+      }
+      close();
+      toast('저장했습니다 — '+s.name+(patch.score!=null?' '+patch.score+'점':''));
+      render();
+    }catch(e){
+      btn.disabled=false;btn.textContent='저장';
+      toast('저장 실패: '+(e.message||e));
+    }
+  };
+}
+function toast(t){
+  const e=document.createElement('div');e.className='toast';e.textContent=t;
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2600);
+}
+
+/* ---------- 지역별 ---------- */
+function viewRegions(){
+  const order=Object.keys(PROV_SHORT).filter(p=>byProv(p).length);
+  app.innerHTML=`
+  <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 18px">
+    <h1 style="margin:0;font-size:22px">지역별 딸기 케이크</h1>
+    <span style="color:var(--muted);font-size:12px">시 · 도 → 구 · 시 · 군 순으로 정리했습니다</span>
+    <label style="margin-left:auto;font-size:12px;color:var(--ink2);display:flex;gap:7px;align-items:center">
+      <input type="checkbox" id="onlyLive" style="width:auto"> 지금 먹을 수 있는 곳만</label>
+  </div>
+  <div class="reg-grid" id="rg"></div>`;
+  const paint=()=>{
+    const only=document.getElementById('onlyLive').checked;
+    document.getElementById('rg').innerHTML=order.map(p=>{
+      const list=byProv(p).filter(s=>!only||isLive(s)).sort(byScore);
+      if(!list.length)return '';
+      return `<div class="panel reg-card">
+        <div class="panel-h"><h3>${esc(PROV_SHORT[p])}</h3>
+          <span class="cnt">${list.length}곳</span>
+          <small>평균 ${Math.round(avgOf(list,'score'))}점</small></div>
+        ${list.map(s=>`<button class="srow" data-store="${s.id}">
+          <span><span class="nm">${esc(s.name)}</span><br><span class="loc" style="font-size:11px;color:var(--muted)">${esc(s.city)} · ${SEASON_LABEL[s.season]}</span></span>
+          <span class="sc">${s.score}</span></button>`).join('')}
+      </div>`}).join('');
+    document.querySelectorAll('#rg [data-store]').forEach(b=>b.onclick=()=>{
+      st.view='map';document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
+      const s=STORES.find(x=>x.id===b.dataset.store);if(!s)return;st.prov=s.prov;st.sel=s;viewMap();
+    });
+  };
+  document.getElementById('onlyLive').onchange=paint;paint();
+}
+
+/* ---------- 건의 ---------- */
+function viewSuggest(){
+  app.innerHTML=`
+  <div style="max-width:640px;margin:0 auto">
+    <div style="margin:10px 0 18px">
+      <div class="eyebrow">Suggestion</div>
+      <h1 style="margin:4px 0 6px;font-size:22px">건의하기</h1>
+      <p style="margin:0;color:var(--ink2);font-size:13px">
+        가게가 문을 닫았거나, 시즌이 끝났거나, 정보가 틀렸다면 알려주세요.
+        로그인 없이 보낼 수 있고, 확인 후 반영합니다.</p>
+    </div>
+    <div class="panel"><div class="pad">
+      <div class="field"><label>어떤 건인가요</label>
+        <select id="kind">
+          <option>정보 수정 (주소 · 영업시간 · 가격)</option>
+          <option>시즌 상태 변경</option>
+          <option>폐업 / 사라짐</option>
+          <option>새로운 가게 제보</option>
+          <option>기타</option>
+        </select></div>
+      <div class="row2">
+        <div class="field"><label>가게 이름</label><input id="sname" placeholder="예: 버터앤크럼"></div>
+        <div class="field"><label>지역</label><input id="sloc" placeholder="예: 서울 종로구"></div>
+      </div>
+      <div class="field"><label>내용</label>
+        <textarea id="sbody" placeholder="무엇이 어떻게 달라졌는지 적어주세요."></textarea></div>
+      <div class="field"><label>연락처 (선택)</label><input id="scontact" placeholder="인스타 아이디나 이메일"></div>
+      <!-- 허니팟: 사람 눈에는 안 보이는 칸. 값이 차 있으면 봇으로 보고 DB가 거절합니다. -->
+      <input class="hp" id="shp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+        <span style="font-size:11.5px;color:var(--muted)">보낸 내용은 검토 후 반영됩니다.</span>
+        <button class="btn" id="send" style="margin-left:auto">보내기</button>
+      </div>
+    </div></div>
+    <div class="panel" style="margin-top:16px"><div class="pad" style="font-size:12.5px;color:var(--ink2)">
+      <b class="serif">이 지도를 만든 이유</b><br>
+      네이버 지도 메뉴탭에 없으면 딸기 케이크는 검색이 안 됩니다. 시즌 제품인지, 지금이 시즌인지도 알 수 없고요.
+      그래서 직접 가본 곳만, 점수와 함께 기록합니다.
+    </div></div>
+  </div>`;
+  const sendBtn=document.getElementById('send');
+  sendBtn.onclick=async()=>{
+    const g=i=>document.getElementById(i).value.trim();
+    const n=g('sname'), b=g('sbody');
+    if(b.length<5){toast('내용을 5자 이상 적어주세요');return;}
+
+    sendBtn.disabled=true;sendBtn.textContent='보내는 중…';
+    try{
+      if(DATA_SOURCE==='supabase'){
+        await window.CakeDB.submitSuggestion({
+          kindLabel:document.getElementById('kind').value,
+          storeName:n, loc:g('sloc'), body:b, contact:g('scontact'), hp:g('shp')
+        });
+      }
+      ['sname','sloc','sbody','scontact'].forEach(i=>document.getElementById(i).value='');
+      toast('건의를 보냈습니다'+(n?' — '+n:''));
+    }catch(e){
+      /* RLS가 막았거나 네트워크 문제. 내용은 지우지 않고 남겨둡니다. */
+      toast('전송 실패: '+(e.message||e));
+    }finally{
+      sendBtn.disabled=false;sendBtn.textContent='보내기';
+    }
+  };
+}
+
+/* ---------- 상태 배너 ---------- */
+function setStatus(html){
+  const el=document.getElementById('dbstatus');
+  if(el) el.innerHTML=html?`<div class="dbwarn">${html}</div>`:'';
+}
+
+/* ---------- 관리자 로그인 ---------- */
+function paintAuthBtn(){
+  const b=document.getElementById('authbtn');if(!b)return;
+  /* 키만 들어 있으면 보여줍니다. 데이터 로드가 실패했을 때도 로그인은 돼야
+     원인(GRANT/RLS)을 확인할 수 있기 때문입니다. */
+  if(!window.CakeDB||!window.CakeDB.configured){b.style.display='none';return;}
+  b.style.display='';
+  b.classList.toggle('in',!!AUTH.user);
+  b.textContent=AUTH.user?'●':'○';
+  b.title=AUTH.user?`${AUTH.user.email} · 클릭하면 로그아웃`:'관리자 로그인';
+}
+function openLogin(){
+  const d=document.createElement('div');d.className='mask';
+  d.innerHTML=`<div class="modal"><div class="pad">
+    <div class="eyebrow">Admin</div>
+    <h2 style="margin:4px 0 6px">관리자 로그인</h2>
+    <p style="margin:0 0 16px;font-size:12.5px;color:var(--ink2)">
+      평가를 남기려면 로그인이 필요합니다. 방문자는 로그인 없이 지도를 보고 건의를 보낼 수 있습니다.</p>
+    <div class="field"><label>이메일</label><input type="email" id="l_email" autocomplete="username"></div>
+    <div class="field"><label>비밀번호</label><input type="password" id="l_pw" autocomplete="current-password"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn ghost" data-x>취소</button><button class="btn" data-in>로그인</button></div>
+  </div></div>`;
+  document.body.appendChild(d);
+  const close=()=>d.remove();
+  d.querySelector('[data-x]').onclick=close;
+  d.onclick=e=>{if(e.target===d)close()};
+  const go=async()=>{
+    const btn=d.querySelector('[data-in]');
+    btn.disabled=true;btn.textContent='확인 중…';
+    try{
+      await window.CakeDB.signIn(d.querySelector('#l_email').value.trim(),
+                                 d.querySelector('#l_pw').value);
+      close();toast('로그인했습니다');
+    }catch(e){
+      btn.disabled=false;btn.textContent='로그인';
+      toast('로그인 실패: '+(e.message||e));
+    }
+  };
+  d.querySelector('[data-in]').onclick=go;
+  d.querySelector('#l_pw').onkeydown=e=>{if(e.key==='Enter')go()};
+  d.querySelector('#l_email').focus();
+}
+document.getElementById('authbtn').onclick=async()=>{
+  if(!window.CakeDB||!window.CakeDB.configured)return;
+  if(AUTH.user){await window.CakeDB.signOut();toast('로그아웃했습니다');}
+  else openLogin();
+};
+
+/* ---------- 부팅 ---------- */
+async function boot(){
+  const db=window.CakeDB;
+  if(!db||!db.configured){
+    STORES=FALLBACK_STORES;DATA_SOURCE='fallback';
+    setStatus('<b>샘플 데이터로 보고 있습니다.</b> supabase-config.js에 프로젝트 URL과 anon key를 넣으면 실제 DB에 연결됩니다.');
+    paintAuthBtn();render();return;
+  }
+  try{
+    STORES=await db.loadStores();
+    DATA_SOURCE='supabase';
+    AUTH.user=await db.currentUser();
+    db.onAuthChange(u=>{AUTH.user=u;paintAuthBtn();render();});
+    setStatus(STORES.length?'':
+      'DB에는 연결됐지만 공개된 가게가 0곳입니다. <b>is_published</b>가 true인 행이 있는지, <b>stores_public</b>에 anon SELECT 권한을 줬는지 확인하세요.');
+  }catch(e){
+    /* 여기서 가장 흔한 원인은 GRANT 누락입니다.
+       "Automatically expose new tables"를 껐다면 뷰에도 직접 권한을 줘야 합니다. */
+    STORES=FALLBACK_STORES;DATA_SOURCE='fallback';
+    setStatus('DB를 불러오지 못해 샘플로 대체했습니다 — '+esc(e.message||String(e))
+      +'<br>README의 GRANT SQL을 실행했는지 확인해보세요.');
+  }
+  paintAuthBtn();render();
+}
+
+/* 모듈 스크립트(supabase-data.js)는 이 클래식 스크립트보다 늦게 실행됩니다.
+   그래서 준비 신호를 기다렸다가 부팅합니다. 신호가 안 오면 샘플로 진행. */
+let booted=false;
+const bootOnce=()=>{if(booted)return;booted=true;boot();};
+addEventListener('cakedb-ready',bootOnce,{once:true});
+setTimeout(bootOnce,5000);
+
+render();
+addEventListener('resize',()=>{if(st.view==='map')drawMap();});
+</script>
+
+<!-- Supabase 연동. type=module이라 file://로 열면 동작하지 않습니다 — README 참고. -->
+<script type="module">
+  try{
+    const db=await import('./supabase-data.js');
+    window.CakeDB=db;
+  }catch(e){
+    console.error('supabase-data.js 로드 실패:',e);
+    window.CakeDB=null;
+  }
+  window.dispatchEvent(new Event('cakedb-ready'));
+</script>
+</body>
+</html>
