@@ -1,0 +1,18 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
+
+# 의존성 (지금은 없지만 나중에 대비)
+node_modules/
+
+# supabase-config.js는 일부러 커밋합니다 — publishable key는 공개되는 값이고,
+# 이걸 빼면 Vercel에 키가 없어 화면이 샘플 데이터로 뜹니다.
+# 막아주는 건 키가 아니라 RLS입니다.
