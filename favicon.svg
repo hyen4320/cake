@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="딸기생크림케이크 지도">
+  <!-- 16px에서도 읽혀야 해서 형태를 셋(배경·크림·딸기)으로만 줄였습니다. -->
+  <rect width="64" height="64" rx="14" fill="#7A5236"/>
+  <path d="M13 34h38v17a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5z" fill="#F6E6C9"/>
+  <path d="M13 41h38" stroke="#E0B9A0" stroke-width="3.4"/>
+  <path d="M13 34h38c0-6.5-8.5-11.5-19-11.5S13 27.5 13 34z" fill="#FFFCF6"/>
+  <circle cx="32" cy="15.5" r="7" fill="#D14A5E"/>
+  <path d="M28.5 8.6c1.6-3 5.4-3 7 0" stroke="#758C55" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

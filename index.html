@@ -4,6 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>딸기생크림케이크 지도</title>
+<meta name="description" content="직접 가본 딸기 생크림 케이크 가게만 100점 만점으로 기록한 지도. 크림의 진함·시트의 부드러움·딸기의 상태로 나눠 보고, 지금이 시즌인지도 같이 알려줍니다.">
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F5EEE4">
+
+<!-- 도메인이 딸기케이크.com(IDN)이라 og:url·og:image는 punycode로 적습니다.
+     카카오톡·슬랙 크롤러가 한글 도메인을 그대로 주면 미리보기를 못 만드는 경우가 있습니다. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="딸기생크림케이크 지도">
+<meta property="og:title" content="딸기생크림케이크 지도">
+<meta property="og:description" content="직접 가본 딸기 생크림 케이크 가게만 100점 만점으로 기록한 지도. 지금 먹을 수 있는 곳만 골라 봅니다.">
+<meta property="og:url" content="https://xn--ok0b96kfqq18gbyb.com/">
+<meta property="og:image" content="https://xn--ok0b96kfqq18gbyb.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="딸기생크림케이크 지도">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -44,7 +64,11 @@ button{font:inherit;cursor:pointer}
 header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;
   padding:0 26px;height:62px;background:rgba(245,238,228,.94);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Gowun Batang',serif;font-size:17px;font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Gowun Batang',serif;font-size:17px;font-weight:700;
+  background:none;border:1px solid transparent;border-radius:10px;color:var(--ink);padding:6px 10px;margin-left:-10px}
+.brand:hover{background:var(--paper2);border-color:var(--line)}
+.brand:active{transform:translateY(1px)}
+.brand:focus-visible{outline:2px solid var(--berry);outline-offset:2px}
 nav.tabs{display:flex;gap:4px;margin-left:auto}
 nav.tabs button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 15px;color:var(--ink2)}
 nav.tabs button:hover{background:var(--paper2)}
@@ -85,13 +109,21 @@ main{max-width:1560px;margin:0 auto;padding:20px 26px 60px}
 .prov:hover{fill:#E2CDAE}
 .prov.has{fill:#E7D2B4}
 .prov.dim{fill:#EFE7DA;cursor:default}
-.muni{fill:none;stroke:#CDB699;stroke-width:.7;stroke-dasharray:2 2}
-.muni-fill{fill:#EADCC6;stroke:#C9B092;stroke-width:.8}
+.muni{fill:none;stroke:#C6AC8B;stroke-width:.6;stroke-linejoin:round}
+.muni-fill{fill:#EADCC6;stroke:#B99C77;stroke-width:.85;stroke-linejoin:round;transition:fill .16s}
+.muni-fill.has{fill:#E3CBA6}
+.muni-fill:hover{fill:#DCC199}
+.mlabel{font-size:10px;fill:#8B7358;pointer-events:none;text-anchor:middle;font-family:'Gowun Dodum',sans-serif}
+.mlabel.has{fill:#6B5343}
 .mk{cursor:pointer}
 .mk .pin{fill:var(--berry);stroke:#8E2A3D;stroke-width:.8}
 .mk .pin.off{fill:#BFA98F;stroke:#96806A}
+/* 좌표가 없어 시군구 중심에 찍은 마커 — 정확한 위치가 아님을 표시합니다. */
+.mk.approx .pin{stroke-dasharray:2.5 2}
 .mk .dot{fill:#fff;opacity:.9}
-.mk .lbl{font-size:10.5px;fill:var(--ink2);text-anchor:middle}
+/* 구 이름 라벨 위에 겹쳐도 읽히도록 종이색 테두리를 두릅니다. */
+.mk .lbl{font-size:10.5px;fill:var(--ink2);text-anchor:middle;
+  paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .mk:hover .pin{fill:var(--berry-d)}
 .mk.sel .pin{fill:var(--berry-d);stroke:#5E1A28;stroke-width:1.6}
 .plabel{font-size:11px;fill:var(--ink2);pointer-events:none;text-anchor:middle;font-family:'Gowun Dodum',sans-serif}
@@ -113,10 +145,21 @@ main{max-width:1560px;margin:0 auto;padding:20px 26px 60px}
   background:radial-gradient(circle at 35% 32%,#E9647A,#A7354A);box-shadow:0 3px 5px rgba(86,56,35,.4)}
 .postit h3{margin:2px 0 2px;font-size:18px}
 .postit .sub{font-size:11.5px;color:#8B7452;margin-bottom:12px}
-.score-big{display:flex;align-items:baseline;gap:6px;font-family:'Gowun Batang',serif;
+.score-big{display:flex;align-items:center;gap:12px;font-family:'Gowun Batang',serif;
   border-top:1px dashed #DCC79B;border-bottom:1px dashed #DCC79B;padding:9px 0;margin-bottom:12px}
+.score-big .num{display:flex;align-items:baseline;gap:6px}
 .score-big b{font-size:34px;line-height:1;color:var(--berry-d)}
 .score-big span{font-size:12px;color:#8B7452}
+.score-big .price{margin-left:auto;text-align:right}
+
+svg.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* 점수 게이지 — 점수만큼 아래에서부터 케이크가 선명해집니다. */
+.cakegauge{flex:none;display:block}
+.cakegauge .ghost{opacity:.16}
+.cakegauge .fill{animation:fillup .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes fillup{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cakegauge .fill{animation:none}}
 .crit{display:grid;gap:7px;margin-bottom:13px}
 .crit-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:9px;font-size:12px}
 .bar{height:7px;background:#EFE0BC;border-radius:99px;overflow:hidden}
@@ -183,17 +226,81 @@ input[type=range]{padding:0;accent-color:var(--berry);border:none;background:non
 </head>
 <body>
 
+<!-- 딸기 원본. 게이지·스플래시가 <use>로 같은 걸 씁니다.
+     그림자용 그라디언트 id가 게이지마다 중복되면 안 되므로 문서에 한 번만 둡니다. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="berryFill" cx="36%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#E9707F"/>
+      <stop offset=".5" stop-color="#D14A5E"/>
+      <stop offset="1" stop-color="#9E2F3D"/>
+    </radialGradient>
+    <symbol id="berry" viewBox="0 0 40 44">
+      <!-- 몸통: 위가 넓고 아래로 흐르는 하트형. 정원이 아니라 이 실루엣이 딸기를 딸기로 보이게 합니다. -->
+      <path d="M20 41.6C11.2 34.7 5 27.7 5 20.3 5 13.7 9.8 9.1 15.4 9.1c2.1 0 3.6.8 4.6 2.1 1-1.3 2.5-2.1 4.6-2.1C30.2 9.1 35 13.7 35 20.3c0 7.4-6.2 14.4-15 21.3Z" fill="url(#berryFill)"/>
+      <!-- 광택 -->
+      <ellipse cx="13.4" cy="18.4" rx="4" ry="6.2" fill="#FFF" opacity=".2" transform="rotate(-20 13.4 18.4)"/>
+      <!-- 씨. 가장자리로 갈수록 눕혀서 곡면을 따라가게 합니다. -->
+      <g fill="#F6DE9A">
+        <ellipse cx="11.5" cy="16"   rx=".9" ry="1.35" transform="rotate(-14 11.5 16)"/>
+        <ellipse cx="17"   cy="14.6" rx=".9" ry="1.35" transform="rotate(-5 17 14.6)"/>
+        <ellipse cx="23"   cy="14.8" rx=".9" ry="1.35" transform="rotate(5 23 14.8)"/>
+        <ellipse cx="28.6" cy="16.4" rx=".9" ry="1.35" transform="rotate(14 28.6 16.4)"/>
+        <ellipse cx="8.6"  cy="21.4" rx=".9" ry="1.35" transform="rotate(-18 8.6 21.4)"/>
+        <ellipse cx="14.2" cy="20"   rx=".9" ry="1.35" transform="rotate(-8 14.2 20)"/>
+        <ellipse cx="20"   cy="19.6" rx=".9" ry="1.35"/>
+        <ellipse cx="25.8" cy="20"   rx=".9" ry="1.35" transform="rotate(8 25.8 20)"/>
+        <ellipse cx="31.4" cy="21.4" rx=".9" ry="1.35" transform="rotate(18 31.4 21.4)"/>
+        <ellipse cx="10.6" cy="26.6" rx=".9" ry="1.35" transform="rotate(-16 10.6 26.6)"/>
+        <ellipse cx="16"   cy="25.4" rx=".9" ry="1.35" transform="rotate(-6 16 25.4)"/>
+        <ellipse cx="21.8" cy="25.4" rx=".9" ry="1.35" transform="rotate(4 21.8 25.4)"/>
+        <ellipse cx="27.6" cy="26.6" rx=".9" ry="1.35" transform="rotate(14 27.6 26.6)"/>
+        <ellipse cx="13.4" cy="31.4" rx=".85" ry="1.25" transform="rotate(-12 13.4 31.4)"/>
+        <ellipse cx="19"   cy="30.6" rx=".85" ry="1.25" transform="rotate(-2 19 30.6)"/>
+        <ellipse cx="24.8" cy="31.4" rx=".85" ry="1.25" transform="rotate(10 24.8 31.4)"/>
+        <ellipse cx="16.6" cy="36"   rx=".8" ry="1.15" transform="rotate(-8 16.6 36)"/>
+        <ellipse cx="21.8" cy="36"   rx=".8" ry="1.15" transform="rotate(6 21.8 36)"/>
+      </g>
+      <!-- 꼭지: 왼쪽 두 장을 그리고 오른쪽은 거울로 뒤집어 씁니다. -->
+      <g fill="#7A9A55">
+        <path d="M20 10.8C16.2 8.2 11.4 7.1 6.8 7.8c2.8 3.8 7.8 5.6 12.6 4.6Z"/>
+        <path d="M20 10.8C17.8 7.2 15.6 4.2 12.4 2c-.4 4.4 1.6 8.6 5.4 10.8Z"/>
+        <path d="M20 10.8c-1.5-3.4-1.7-6.9-.7-10.4 2.3 2.9 2.9 6.7 1.7 10.4Z"/>
+        <g transform="translate(40 0) scale(-1 1)">
+          <path d="M20 10.8C16.2 8.2 11.4 7.1 6.8 7.8c2.8 3.8 7.8 5.6 12.6 4.6Z"/>
+          <path d="M20 10.8C17.8 7.2 15.6 4.2 12.4 2c-.4 4.4 1.6 8.6 5.4 10.8Z"/>
+        </g>
+      </g>
+      <circle cx="20" cy="10.4" r="1.5" fill="#5F7C41"/>
+    </symbol>
+
+    <!-- 케이크 본체. 위에서 45° 내려다본 각도입니다.
+         그래서 윗면이 선이 아니라 타원이고(원을 45°로 보면 세로가 cos45°=0.707배),
+         옆면 높이도 그만큼 눌립니다. rx 31 → ry 22가 그 비율입니다.
+         게이지·스플래시가 <use>로 같은 걸 씁니다. viewBox 0 0 96 104 기준. -->
+    <g id="cakeArt">
+      <!-- 접시: 케이크와 같은 바닥면에 놓이므로 중심 y가 같고 크기만 큽니다 -->
+      <ellipse cx="48" cy="64" rx="41" ry="29" fill="#E4D5BF"/>
+      <!-- 옆면: 윗면 타원의 앞쪽 호 ~ 바닥 타원의 앞쪽 호 사이 -->
+      <path d="M17 46A31 22 0 0 0 79 46L79 64A31 22 0 0 1 17 64Z"
+            fill="#F6E6C9" stroke="#C9B092" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- 딸기·크림 단면. 옆면이 원통이라 띠도 타원 호를 따라 휩니다 -->
+      <path d="M17 52A31 22 0 0 0 79 52L79 57.5A31 22 0 0 1 17 57.5Z" fill="#F2D2CA"/>
+      <!-- 윗면 생크림 -->
+      <ellipse cx="48" cy="46" rx="31" ry="22" fill="#FFFCF6" stroke="#E2D3BC" stroke-width="1.4"/>
+      <ellipse cx="48" cy="46" rx="24" ry="17" fill="none" stroke="#F4E8D8" stroke-width="1.2"/>
+      <!-- 딸기는 윗면에 서 있는 입체라 눕히지 않습니다. 뒤에 있는 큰 것부터 -->
+      <use href="#berry" x="35" y="17" width="26" height="28.6"/>
+      <use href="#berry" x="20.5" y="39.4" width="15" height="16.5"/>
+      <use href="#berry" x="60.5" y="39.4" width="15" height="16.5"/>
+    </g>
+  </defs>
+</svg>
+
 <div id="splash">
   <div class="splash-in">
-    <svg width="96" height="104" viewBox="0 0 96 104" aria-hidden="true">
-      <ellipse cx="48" cy="92" rx="34" ry="6" fill="#E4D5BF"/>
-      <path d="M18 54h60v34a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#F6E6C9" stroke="#C9B092" stroke-width="1.5"/>
-      <path d="M18 62h60" stroke="#E0B9A0" stroke-width="3"/>
-      <path d="M18 54c6 6 12 2 18 8s12 2 18 8 12-2 18 4 4-14 4-14z" fill="#FFFCF6"/>
-      <path d="M18 54h60c0-8-13-14-30-14S18 46 18 54z" fill="#FFFCF6" stroke="#E2D3BC" stroke-width="1.2"/>
-      <circle cx="48" cy="30" r="9" fill="#D14A5E"/>
-      <path d="M44 22c2-4 6-4 8 0" stroke="#758C55" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="31" cy="46" r="5" fill="#D14A5E"/><circle cx="65" cy="46" r="5" fill="#D14A5E"/>
+    <svg width="112" height="121" viewBox="0 0 96 104" aria-hidden="true">
+      <use href="#cakeArt"/>
     </svg>
     <p>딸기생크림케이크 지도</p>
     <div class="eyebrow">Strawberry cream cake map</div>
@@ -201,10 +308,10 @@ input[type=range]{padding:0;accent-color:var(--berry);border:none;background:non
 </div>
 
 <header class="top">
-  <div class="brand">
+  <button class="brand" id="brandhome" type="button" title="처음 화면(전체 지도)으로">
     <svg width="22" height="22" viewBox="0 0 96 96" aria-hidden="true"><path d="M18 54h60v28a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#F6E6C9" stroke="#7A5236" stroke-width="4"/><path d="M18 54h60c0-8-13-14-30-14S18 46 18 54z" fill="#FFFCF6" stroke="#7A5236" stroke-width="4"/><circle cx="48" cy="28" r="9" fill="#D14A5E"/></svg>
     딸기생크림케이크 지도
-  </div>
+  </button>
   <nav class="tabs">
     <button data-view="map" class="on">지도</button>
     <button data-view="regions">지역별</button>
@@ -283,11 +390,21 @@ const byProv=p=>STORES.filter(s=>s.prov===p);
 })();
 
 /* ---------- 라우팅 ---------- */
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
-  st.view=b.dataset.view;
-  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+/* 화면 전환은 전부 여기를 지나갑니다. 탭 하이라이트를 각자 손대다 보면
+   한 군데씩 빠져서 "탭은 지도인데 내용은 지역별" 같은 상태가 생깁니다. */
+function goView(v){
+  st.view=v;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.view===v));
   render();
-});
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>goView(b.dataset.view));
+
+/* 좌측 상단 로고 = 인덱스로. 구까지 들어갔거나 가게를 연 상태도 함께 풉니다. */
+document.getElementById('brandhome').onclick=()=>{
+  st.prov=null;st.sel=null;
+  goView('map');
+};
+
 function render(){
   if(st.view==='map')viewMap();
   else if(st.view==='regions')viewRegions();
@@ -332,8 +449,7 @@ function drawLeft(){
   }
   el.querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>selectStore(b.dataset.store));
   el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{st.prov=null;st.sel=null;viewMap();});
-  el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();
-    st.view='regions';document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.view==='regions'));render();});
+  el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();goView(a.dataset.go);});
 }
 function rankRow(s,i){
   return `<button class="rank ${i<=3?'top':''}" data-store="${s.id}">
@@ -383,6 +499,26 @@ function drawRight(){
   </div>`;
 }
 
+/* ---------- 점수 게이지 ----------
+   반투명한 딸기 케이크가 점수에 비례해 아래에서부터 선명해집니다.
+   같은 페이지에 여러 개가 뜰 수 있어 clipPath id를 매번 새로 만듭니다.
+   (id가 겹치면 나중에 그려진 쪽 마스크를 앞의 것이 같이 써버립니다) */
+let gaugeSeq=0;
+function cakeGauge(score,w){
+  const on=typeof score==='number';
+  const pct=on?Math.max(0,Math.min(100,score))/100:0;
+  const id='cg'+(++gaugeSeq);
+  const TOP=15,BOT=94;                 // 케이크가 차지하는 세로 범위(viewBox 기준)
+  const h=(BOT-TOP)*pct;
+  const cake=`<use href="#cakeArt"/>`;
+  return `<svg class="cakegauge" width="${w}" height="${Math.round(w*104/96)}" viewBox="0 0 96 104"
+      role="img" aria-label="${on?score+'점':'미평가'}">
+    <defs><clipPath id="${id}"><rect x="0" y="${(BOT-h).toFixed(2)}" width="96" height="${h.toFixed(2)}"/></clipPath></defs>
+    <g class="ghost">${cake}</g>
+    ${on&&h>0?`<g class="fill" clip-path="url(#${id})">${cake}</g>`:''}
+  </svg>`;
+}
+
 /* ---------- 포스트잇 카드 ---------- */
 function storeCard(s){
   const cls=s.season==='season'?'on':s.season==='always'?'all':'off';
@@ -394,8 +530,10 @@ function storeCard(s){
       <div class="sub">${esc(PROV_SHORT[s.prov]||s.prov)} ${esc(s.city)}</div></div>
       <span class="tag ${cls}">${SEASON_LABEL[s.season]}</span>
     </div>
-    <div class="score-big"><b>${fmtScore(s)}</b><span>/ 100점</span>
-      <span style="margin-left:auto">${fmtPrice(s.price)}</span></div>
+    <div class="score-big">
+      ${cakeGauge(s.score,46)}
+      <span class="num"><b>${fmtScore(s)}</b><span>/ 100점</span></span>
+      <span class="price">${fmtPrice(s.price)}</span></div>
     <div class="crit">
       ${bar('크림 진함',s.cream,['묽음','가벼움','보통','진함','아주 진함'])}
       ${bar('시트',s.sheet,['퍽퍽','약간 건조','보통','촉촉','아주 촉촉'])}
@@ -430,8 +568,11 @@ function markSel(){
 }
 
 /* ---------- 지도 렌더 ---------- */
+/* 전국 뷰는 단순화본으로 충분합니다(작고 빠름).
+   구 단위는 _simple을 쓰면 해안선과 구 경계가 뭉개져서 비단순화본을 씁니다.
+   2MB(gzip 약 220KB)라 전국 화면에서는 받지 않고, 시·도를 클릭할 때 한 번만 받아 캐시합니다. */
 const PROV_URL='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2013/json/skorea_provinces_topo_simple.json';
-const MUNI_URL='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2013/json/skorea_municipalities_topo_simple.json';
+const MUNI_URL='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2013/json/skorea_municipalities_topo.json';
 async function loadGeo(){
   if(!st.geo){
     const t=await (await fetch(PROV_URL)).json();
@@ -502,42 +643,111 @@ function drawNational(g,geo,W,H){
   });
 }
 
+/* 시군구 이름 정규화.
+   TopoJSON에는 '세종특별자치시'로, regions 테이블에는 '세종시'로 들어올 수 있어
+   접미사를 하나로 맞춥니다. 일반 '구'/'군' 이름은 건드리지 않습니다. */
+const normMuni=v=>String(v||'').replace(/\s/g,'').replace(/(특별자치시|특별자치도|특별시|광역시)$/,'시');
+
+/* 화면의 city → 시군구 폴리곤 찾기.
+   코드로 붙이지 않는 이유: TopoJSON은 통계청 2013 코드(용산구=11030),
+   DB의 sgg_code는 행정표준코드(용산구=11170)라 체계가 다릅니다.
+   둘 다 5자리라서 코드로 조인하면 비는 게 아니라 '엉뚱한 구'에 붙습니다.
+   (11110은 DB에선 종로구, TopoJSON에선 노원구입니다)
+   경기 수원시처럼 TopoJSON이 '수원시장안구'로 쪼개둔 곳이 있어 접두 일치까지 봅니다. */
+function muniMatches(munis,city){
+  const c=normMuni(city);
+  if(!c||!munis)return [];
+  return munis.filter(x=>{const n=normMuni(nameOf(x));return n===c||n.startsWith(c)});
+}
+
+/* 마커를 찍을 좌표를 정합니다.
+   1순위는 DB의 lat/lng. 없으면 시군구 폴리곤의 중심으로 대신합니다.
+   디자인상 정확한 위치는 필요 없고 겹치지만 않으면 되기 때문입니다.
+   대신 대략 위치인 마커는 테두리를 점선으로 그려 구분합니다. */
+function coordOf(s,munis){
+  if(Number.isFinite(s.lat)&&Number.isFinite(s.lon))return {c:[s.lon,s.lat],approx:false};
+  const m=muniMatches(munis,s.city);
+  if(!m.length)return null;
+  const c=d3.geoCentroid({type:'FeatureCollection',features:m});
+  return Number.isFinite(c[0])&&Number.isFinite(c[1])?{c,approx:true}:null;
+}
+
 async function drawProvince(g,geo,W,H){
   const f=geo.features.find(x=>nameOf(x)===st.prov);
   const proj=d3.geoMercator().fitExtent([[70,56],[W-70,H-56]],f);
   const path=d3.geoPath(proj);
+  const list=byProv(st.prov);
+
+  /* 비단순화본은 2MB라 첫 진입에 눈에 띄게 걸립니다. 빈 화면 대신 안내를 띄웁니다. */
+  const wait=g.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle')
+    .attr('fill','#9C8571').style('font-size','13px').text('시군구 경계를 불러오는 중…');
   let munis=null;
   try{
     const m=await loadMuni();
     const code=(f.properties.code||'')+'';
     munis=m.features.filter(x=>((x.properties.code||'')+'').startsWith(code.slice(0,2)));
   }catch(e){}
+  wait.remove();
+
   if(munis&&munis.length){
-    g.selectAll('path.muni-fill').data(munis).join('path').attr('class','muni-fill').attr('d',path)
+    /* 가게가 있는 구를 살짝 진하게. 어디를 눌러야 할지가 지도에서 바로 보입니다. */
+    const withStore=new Set();
+    list.forEach(s=>muniMatches(munis,s.city).forEach(x=>withStore.add(x)));
+    g.selectAll('path.muni-fill').data(munis).join('path')
+      .attr('class',x=>'muni-fill'+(withStore.has(x)?' has':''))
+      .attr('d',path)
       .append('title').text(x=>nameOf(x));
     g.selectAll('path.muni').data(munis).join('path').attr('class','muni').attr('d',path);
+    /* 이름은 면적이 충분한 곳에만. 작은 구까지 다 쓰면 서로 겹쳐 못 읽습니다.
+       가게가 있는 구는 건너뜁니다 — 마커 이름표에 이미 '88점 · 마포구'로 들어가 있어
+       같은 자리에 같은 글자가 두 번 겹칩니다. */
+    munis.forEach(x=>{
+      if(withStore.has(x))return;
+      if(path.area(x)<820)return;
+      const [cx,cy]=path.centroid(x);
+      if(!isFinite(cx)||!isFinite(cy))return;
+      g.append('text').attr('class','mlabel'+(withStore.has(x)?' has':''))
+        .attr('x',cx).attr('y',cy).text(nameOf(x));
+    });
   }else{
     g.append('path').attr('d',path(f)).attr('class','muni-fill');
   }
-  // 마커: 실제 좌표 → 겹치면 살짝 밀어냄
-  const pts=byProv(st.prov).map(s=>{const [x,y]=proj([s.lon,s.lat]);return {...s,x,y}});
-  for(let k=0;k<220;k++){
+
+  // 마커: 좌표 → 화면 위치. 겹치면 살짝 밀어냄
+  const pts=[];
+  list.forEach(s=>{
+    const r=coordOf(s,munis);
+    if(!r)return;
+    const p=proj(r.c);
+    if(!p||!isFinite(p[0])||!isFinite(p[1]))return;
+    pts.push({...s,x:p[0],y:p[1],approx:r.approx});
+  });
+  /* 핀만 안 겹치면 되는 게 아니라 핀 아래 두 줄짜리 이름표까지 안 겹쳐야 읽힙니다.
+     이름표는 가로로 길고 세로로 짧아서, 밀어내는 범위도 원이 아니라 가로로 넓은 타원입니다. */
+  const MINX=120,MINY=56;
+  for(let k=0;k<260;k++){
     for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-      const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y;
-      let d=Math.hypot(dx,dy)||.01;const min=74;
-      if(d<min){const p=(min-d)/d*.5;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p;}
+      const a=pts[i],b=pts[j];
+      let dx=b.x-a.x,dy=b.y-a.y;
+      if(!dx&&!dy){dx=.01;dy=.01;}
+      const d=Math.hypot(dx/MINX,dy/MINY)||.001;
+      if(d<1){const p=(1-d)/d*.5;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p;}
     }
   }
-  const mk=g.selectAll('g.mk').data(pts).join('g').attr('class','mk')
+  // 밀려나다 지도 밖으로 나가지 않게 붙잡아 둡니다.
+  pts.forEach(p=>{p.x=Math.max(58,Math.min(W-58,p.x));p.y=Math.max(46,Math.min(H-40,p.y));});
+  const mk=g.selectAll('g.mk').data(pts).join('g')
+    .attr('class',d=>'mk'+(d.approx?' approx':''))
     .attr('transform',d=>`translate(${d.x},${d.y})`)
     .on('click',(e,d)=>selectStore(d.id));
   mk.append('path').attr('class',d=>'pin'+(isLive(d)?'':' off'))
     .attr('d','M0,0 C-11,-13 -13,-19 -13,-23 A13,13 0 1,1 13,-23 C13,-19 11,-13 0,0 Z');
   mk.append('circle').attr('class','dot').attr('cy',-23).attr('r',4.6);
   mk.append('text').attr('class','lbl').attr('y',15).text(d=>d.name);
+  const scoreText=d=>hasScore(d)?d.score+'점':'미평가';
   mk.append('text').attr('class','lbl').attr('y',28).attr('fill','#A7354A')
-    .text(d=>d.score+'점 · '+d.city);
-  mk.append('title').text(d=>`${d.name} · ${d.score}점`);
+    .text(d=>scoreText(d)+(d.city?' · '+d.city:''));
+  mk.append('title').text(d=>`${d.name} · ${scoreText(d)}`+(d.approx?' (위치는 대략)':''));
   markSel();
 }
 
@@ -655,11 +865,11 @@ function viewRegions(){
           <small>평균 ${Math.round(avgOf(list,'score'))}점</small></div>
         ${list.map(s=>`<button class="srow" data-store="${s.id}">
           <span><span class="nm">${esc(s.name)}</span><br><span class="loc" style="font-size:11px;color:var(--muted)">${esc(s.city)} · ${SEASON_LABEL[s.season]}</span></span>
-          <span class="sc">${s.score}</span></button>`).join('')}
+          <span class="sc">${fmtScore(s)}</span></button>`).join('')}
       </div>`}).join('');
     document.querySelectorAll('#rg [data-store]').forEach(b=>b.onclick=()=>{
-      st.view='map';document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
-      const s=STORES.find(x=>x.id===b.dataset.store);if(!s)return;st.prov=s.prov;st.sel=s;viewMap();
+      const s=STORES.find(x=>x.id===b.dataset.store);if(!s)return;
+      st.prov=s.prov;st.sel=s;goView('map');
     });
   };
   document.getElementById('onlyLive').onchange=paint;paint();

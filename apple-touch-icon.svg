@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="딸기생크림케이크 지도">
+  <!-- iOS가 알아서 모서리를 깎으므로 배경은 꽉 채웁니다(rx 없음). -->
+  <rect width="180" height="180" fill="#7A5236"/>
+  <g transform="translate(90 92) scale(2.05) translate(-32 -34)">
+    <path d="M13 34h38v17a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5z" fill="#F6E6C9"/>
+    <path d="M13 41h38" stroke="#E0B9A0" stroke-width="3.4"/>
+    <path d="M13 34h38c0-6.5-8.5-11.5-19-11.5S13 27.5 13 34z" fill="#FFFCF6"/>
+    <circle cx="32" cy="15.5" r="7" fill="#D14A5E"/>
+    <path d="M28.5 8.6c1.6-3 5.4-3 7 0" stroke="#758C55" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="20.5" cy="29" r="3.4" fill="#D14A5E"/>
+    <circle cx="43.5" cy="29" r="3.4" fill="#D14A5E"/>
+  </g>
+</svg>
